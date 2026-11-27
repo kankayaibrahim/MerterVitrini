@@ -50,7 +50,7 @@ var (
 	reGoLogLine     = regexp.MustCompile(`^(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+(.*)$`)
 	reNginxErrLine  = regexp.MustCompile(`^(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2})\s+\[([a-zA-Z]+)\]\s+(.*)$`)
 	reNginxAccLine  = regexp.MustCompile(`^\S+\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]*)"\s+(\d{3})\s+`)
-	rePGLogLine     = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+([+\-]?\d{2,4}|[A-Za-z/_+-]+)\s+\[(\d+)\]\s+([A-Z]+):\s*(.*)$`)
+	rePGLogLine     = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+([+\-]?\d{2,4}|[A-Za-z/_+-]+)\s+\[(\d+)\]\s+(?:(\S+)\s+)?([A-Z]+):\s*(.*)$`)
 	reJournalLine   = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^\s]*)\s+(.*)$`)
 	reBearerSecret  = regexp.MustCompile(`(?i)(authorization["':=\s]+bearer\s+|bearer\s+)[A-Za-z0-9\-._~+/]+=*`)
 	reKVSecret      = regexp.MustCompile(`(?i)\b(password|passwd|jwt_secret|secret|api_key|apikey|token|db_password|smtp_password)\b(\s*[:=]\s*["']?)([^\s"',;}{]+)`)
@@ -435,11 +435,16 @@ func ParsePostgresLogEntries(raw, fileName string) []SystemLogEntryDTO {
 			appendStackLine(entries, RedactSensitiveLogText(line))
 			continue
 		}
-		level := strings.ToUpper(match[4])
-		msg := RedactSensitiveLogText(strings.TrimSpace(match[5]))
+		sessionCtx := strings.TrimSpace(match[4])
+		level := strings.ToUpper(match[5])
+		msg := RedactSensitiveLogText(strings.TrimSpace(match[6]))
 		if isPostgresDetailLevel(level) {
 			appendStackLine(entries, level+": "+msg)
 			continue
+		}
+		displayMsg := fmt.Sprintf("[%s] %s", level, msg)
+		if sessionCtx != "" {
+			displayMsg = fmt.Sprintf("[%s] (%s) %s", level, sessionCtx, msg)
 		}
 		ts := parsePostgresTimestamp(match[1], match[2])
 		entries = append(entries, SystemLogEntryDTO{
@@ -449,7 +454,7 @@ func ParsePostgresLogEntries(raw, fileName string) []SystemLogEntryDTO {
 			Severity:        mapPostgresSeverity(level),
 			Timestamp:       ts.In(loc).Format(time.RFC3339),
 			TimestampUnix:   ts.UnixNano(),
-			Message:         fmt.Sprintf("[%s] %s", level, msg),
+			Message:         displayMsg,
 			FileName:        fileName,
 			OccurrenceCount: 1,
 		})

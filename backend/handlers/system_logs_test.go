@@ -42,10 +42,12 @@ func TestParsePostgresLogEntriesGroupsStatementAndDetail(t *testing.T) {
 2026-11-23 02:20:07.935 +03 [1775] STATEMENT:  ALTER TABLE core.feedback_items ADD COLUMN author_email VARCHAR(255);
 2026-11-23 02:21:00.000 +03 [1776] WARNING:  there is no transaction in progress
 2026-11-23 02:22:00.000 +03 [1777] LOG:  checkpoint complete
+2026-11-28 02:05:11.120 +03 [330101] admin@merterdevdb/198.51.100.42 FATAL:  no pg_hba.conf entry for host "198.51.100.42", user "admin", database "merterdevdb"
+2026-11-28 02:05:12.005 +03 [330102] postgres@merterdevdb/127.0.0.1 LOG:  connection authorized: user=postgres database=merterdevdb
 `
 	entries := ParsePostgresLogEntries(raw, "postgresql-Mon.log")
-	if len(entries) != 3 {
-		t.Fatalf("expected 3 grouped PG entries, got %d", len(entries))
+	if len(entries) != 5 {
+		t.Fatalf("expected 5 grouped PG entries, got %d", len(entries))
 	}
 	if entries[0].Severity != severityError {
 		t.Fatalf("expected ERROR mapped to error, got %s", entries[0].Severity)
@@ -55,6 +57,12 @@ func TestParsePostgresLogEntriesGroupsStatementAndDetail(t *testing.T) {
 	}
 	if entries[1].Severity != severityWarn || entries[2].Severity != severityInfo {
 		t.Fatalf("unexpected PG severity mapping: %s, %s", entries[1].Severity, entries[2].Severity)
+	}
+	if entries[3].Severity != severityFatal || !strings.Contains(entries[3].Message, "(admin@merterdevdb/198.51.100.42)") {
+		t.Fatalf("expected enriched session context in fatal entry, got %+v", entries[3])
+	}
+	if entries[4].Severity != severityInfo || !strings.Contains(entries[4].Message, "(postgres@merterdevdb/127.0.0.1)") {
+		t.Fatalf("expected enriched session context in info entry, got %+v", entries[4])
 	}
 }
 
