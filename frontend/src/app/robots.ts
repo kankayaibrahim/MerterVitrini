@@ -18,6 +18,7 @@ const DISALLOW_PATHS: string[] = [
   "/checkout",
   "/*/checkout",
   "/google-callback",
+  "/reset-password",
   "/*?*sort_by=",
   "/*?*min_price=",
   "/*?*max_price=",

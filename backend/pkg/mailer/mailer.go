@@ -1180,5 +1180,213 @@ Merter Vitrini B2B Destek Ekibi`, contactName, companyName)
 	})
 }
 
+type passwordResetEmailTemplate struct {
+	Direction    string
+	BrandTagline string
+	Greeting     string
+	Subject      string
+	Title        string
+	Intro        string
+	ButtonLabel  string
+	ExpiryNote   string
+	FallbackNote string
+	IgnoreNote   string
+	FooterRights string
+}
+
+var passwordResetEmailTemplates = map[string]passwordResetEmailTemplate{
+	"tr": {
+		Direction:    "ltr",
+		BrandTagline: "Doğrudan Üreticiden B2B Tedarik",
+		Greeting:     "Merhaba",
+		Subject:      "🔑 Merter Vitrini Şifre Sıfırlama Talebi",
+		Title:        "Şifrenizi Sıfırlayın",
+		Intro:        "Merter Vitrini B2B hesabınız için şifre sıfırlama talebi aldık. Yeni şifrenizi belirlemek için aşağıdaki bağlantıya tıklayın:",
+		ButtonLabel:  "Yeni Şifre Belirle →",
+		ExpiryNote:   "Bu bağlantı güvenlik amacıyla yalnızca 1 saat geçerlidir.",
+		FallbackNote: "Butona tıklayamıyorsanız aşağıdaki bağlantıyı tarayıcınıza yapıştırabilirsiniz:",
+		IgnoreNote:   "Bu talebi siz oluşturmadıysanız hesabınız güvendedir; bu e-postayı dikkate almayabilirsiniz.",
+		FooterRights: "© 2026 Merter Vitrini B2B E-Ticaret Platformu. Tüm hakları saklıdır.",
+	},
+	"en": {
+		Direction:    "ltr",
+		BrandTagline: "Direct B2B Wholesale Textile Sourcing",
+		Greeting:     "Hello",
+		Subject:      "🔑 Merter Vitrini Password Reset Request",
+		Title:        "Reset Your Password",
+		Intro:        "We received a request to reset your Merter Vitrini B2B account password. Click the button below to choose a new password:",
+		ButtonLabel:  "Set New Password →",
+		ExpiryNote:   "For your security, this link expires in 1 hour.",
+		FallbackNote: "If the button does not work, copy and paste the link below into your browser:",
+		IgnoreNote:   "If you did not request a password reset, you can safely ignore this email.",
+		FooterRights: "© 2026 Merter Vitrini B2B Platform. All rights reserved.",
+	},
+	"bg": {
+		Direction:    "ltr",
+		BrandTagline: "Директни B2B доставки на едро от производители",
+		Greeting:     "Здравейте",
+		Subject:      "🔑 Заявка за нулиране на парола в Merter Vitrini",
+		Title:        "Нулирайте вашата парола",
+		Intro:        "Получихме заявка за нулиране на паролата за вашия B2B акаунт в Merter Vitrini. Натиснете бутона по-долу, за да зададете нова парола:",
+		ButtonLabel:  "Задайте нова парола →",
+		ExpiryNote:   "От съображения за сигурност тази връзка е валидна само 1 час.",
+		FallbackNote: "Ако бутонът не работи, копирайте и поставете връзката по-долу в браузъра си:",
+		IgnoreNote:   "Ако не сте заявили нулиране на паролата, можете спокойно да игнорирате този имейл.",
+		FooterRights: "© 2026 Merter Vitrini B2B Платформа. Всички права запазени.",
+	},
+	"ru": {
+		Direction:    "ltr",
+		BrandTagline: "Прямые оптовые B2B-поставки от производителей",
+		Greeting:     "Здравствуйте",
+		Subject:      "🔑 Сброс пароля Merter Vitrini",
+		Title:        "Сбросьте ваш пароль",
+		Intro:        "Мы получили запрос на сброс пароля для вашего B2B-аккаунта Merter Vitrini. Нажмите кнопку ниже, чтобы задать новый пароль:",
+		ButtonLabel:  "Задать новый пароль →",
+		ExpiryNote:   "В целях безопасности эта ссылка действительна только 1 час.",
+		FallbackNote: "Если кнопка не работает, скопируйте и вставьте ссылку ниже в браузер:",
+		IgnoreNote:   "Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.",
+		FooterRights: "© 2026 Платформа Merter Vitrini B2B. Все права защищены.",
+	},
+	"de": {
+		Direction:    "ltr",
+		BrandTagline: "Direkter B2B-Großhandel ab Werk",
+		Greeting:     "Hallo",
+		Subject:      "🔑 Merter Vitrini Passwort zurücksetzen",
+		Title:        "Passwort zurücksetzen",
+		Intro:        "Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr Merter Vitrini B2B-Konto erhalten. Klicken Sie unten, um ein neues Passwort festzulegen:",
+		ButtonLabel:  "Neues Passwort festlegen →",
+		ExpiryNote:   "Aus Sicherheitsgründen ist dieser Link nur 1 Stunde lang gültig.",
+		FallbackNote: "Falls der Button nicht funktioniert, kopieren Sie den folgenden Link in Ihren Browser:",
+		IgnoreNote:   "Wenn Sie kein Zurücksetzen angefordert haben, können Sie diese E-Mail ignorieren.",
+		FooterRights: "© 2026 Merter Vitrini B2B Plattform. Alle Rechte vorbehalten.",
+	},
+	"fr": {
+		Direction:    "ltr",
+		BrandTagline: "Approvisionnement B2B en gros direct fabricant",
+		Greeting:     "Bonjour",
+		Subject:      "🔑 Réinitialisation du mot de passe Merter Vitrini",
+		Title:        "Réinitialisez votre mot de passe",
+		Intro:        "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte B2B Merter Vitrini. Cliquez ci-dessous pour choisir un nouveau mot de passe :",
+		ButtonLabel:  "Définir un nouveau mot de passe →",
+		ExpiryNote:   "Pour votre sécurité, ce lien expire dans 1 heure.",
+		FallbackNote: "Si le bouton ne fonctionne pas, copiez et collez le lien ci-dessous dans votre navigateur :",
+		IgnoreNote:   "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+		FooterRights: "© 2026 Plateforme B2B Merter Vitrini. Tous droits réservés.",
+	},
+	"pl": {
+		Direction:    "ltr",
+		BrandTagline: "Bezpośrednie zaopatrzenie hurtowe B2B od producentów",
+		Greeting:     "Dzień dobry",
+		Subject:      "🔑 Resetowanie hasła Merter Vitrini",
+		Title:        "Zresetuj swoje hasło",
+		Intro:        "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta B2B Merter Vitrini. Kliknij poniższy przycisk, aby ustawić nowe hasło:",
+		ButtonLabel:  "Ustaw nowe hasło →",
+		ExpiryNote:   "Ze względów bezpieczeństwa ten link wygasa za 1 godzinę.",
+		FallbackNote: "Jeśli przycisk nie działa, skopiuj i wklej poniższy link do przeglądarki:",
+		IgnoreNote:   "Jeśli nie prosiłeś o reset hasła, możesz bezpiecznie zignorować tę wiadomość.",
+		FooterRights: "© 2026 Platforma B2B Merter Vitrini. Wszelkie prawa zastrzeżone.",
+	},
+	"ar": {
+		Direction:    "rtl",
+		BrandTagline: "توريد الجملة B2B مباشرة من المصنعين",
+		Greeting:     "مرحباً",
+		Subject:      "🔑 طلب إعادة تعيين كلمة المرور - Merter Vitrini",
+		Title:        "إعادة تعيين كلمة المرور",
+		Intro:        "تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك B2B في Merter Vitrini. انقر على الزر أدناه لتعيين كلمة مرور جديدة:",
+		ButtonLabel:  "تعيين كلمة مرور جديدة ←",
+		ExpiryNote:   "لأمانك، هذا الرابط صالح لمدة ساعة واحدة فقط.",
+		FallbackNote: "إذا لم يعمل الزر، انسخ الرابط أدناه والصقه في متصفحك:",
+		IgnoreNote:   "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد الإلكتروني بأمان.",
+		FooterRights: "© 2026 منصة Merter Vitrini B2B. جميع الحقوق محفوظة.",
+	},
+}
+
+func resolvePasswordResetCopy(lang string) (string, passwordResetEmailTemplate) {
+	normalized := strings.ToLower(strings.TrimSpace(lang))
+	if tpl, ok := passwordResetEmailTemplates[normalized]; ok {
+		return normalized, tpl
+	}
+	return "tr", passwordResetEmailTemplates["tr"]
+}
+
+// SendCustomerPasswordResetEmail dispatches a 1-hour single-use password reset link to a storefront customer.
+func SendCustomerPasswordResetEmail(cfg *config.Config, firstName, email, token, lang string) {
+	if email == "" || !strings.Contains(email, "@") || token == "" {
+		return
+	}
+
+	safe.Go("SendCustomerPasswordResetEmail", func() {
+		normalizedLang, copyTpl := resolvePasswordResetCopy(lang)
+		resetURL := fmt.Sprintf("https://mertervitrini.com.tr/reset-password?token=%s", url.QueryEscape(token))
+		if normalizedLang != "tr" {
+			resetURL += "&lang=" + url.QueryEscape(normalizedLang)
+		}
+
+		displayName := strings.TrimSpace(firstName)
+		greetingLine := copyTpl.Greeting
+		if displayName != "" {
+			greetingLine = copyTpl.Greeting + " " + displayName
+		}
+
+		textBody := fmt.Sprintf("%s,\n\n%s\n\n%s\n\n%s\n\n%s\n\nMerter Vitrini\nhttps://mertervitrini.com.tr",
+			greetingLine,
+			copyTpl.Intro,
+			resetURL,
+			copyTpl.ExpiryNote,
+			copyTpl.IgnoreNote,
+		)
+
+		htmlBody := fmt.Sprintf(`<!DOCTYPE html>
+<html dir="%s">
+<head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; padding: 24px 12px; color: #1e293b; margin: 0;">
+  <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; padding: 36px 30px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
+    <div style="text-align: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 26px;">
+      <h2 style="color: #0f172a; margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.5px;">MERTER VİTRİNİ</h2>
+      <p style="color: #d97706; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; margin: 5px 0 0 0; text-transform: uppercase;">%s</p>
+    </div>
+
+    <h3 style="color: #0f172a; margin: 0 0 12px 0; font-size: 20px; font-weight: 800;">%s</h3>
+    <p style="font-size: 14px; line-height: 1.65; color: #334155; margin: 0 0 10px 0;"><strong>%s</strong>,</p>
+    <p style="font-size: 14px; line-height: 1.65; color: #475569; margin: 0 0 24px 0;">%s</p>
+
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="%s" style="background-color: #0f172a; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-weight: 800; font-size: 14px; display: inline-block;">
+        %s
+      </a>
+      <p style="font-size: 12px; color: #64748b; margin: 14px 0 0 0;">⏱️ %s</p>
+    </div>
+
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-top: 20px; font-size: 12px; color: #64748b; line-height: 1.6;">
+      <p style="margin: 0 0 6px 0;">%s</p>
+      <p style="margin: 0; word-break: break-all; color: #0284c7; font-family: monospace; font-size: 11px;">%s</p>
+    </div>
+
+    <p style="font-size: 12px; color: #64748b; margin: 20px 0 0 0; line-height: 1.6;">%s</p>
+
+    <div style="border-top: 1px solid #f1f5f9; padding-top: 18px; margin-top: 24px; text-align: center; font-size: 11px; color: #94a3b8;">
+      %s
+    </div>
+  </div>
+</body>
+</html>`,
+			copyTpl.Direction,
+			html.EscapeString(copyTpl.BrandTagline),
+			html.EscapeString(copyTpl.Title),
+			html.EscapeString(greetingLine),
+			html.EscapeString(copyTpl.Intro),
+			html.EscapeString(resetURL),
+			html.EscapeString(copyTpl.ButtonLabel),
+			html.EscapeString(copyTpl.ExpiryNote),
+			html.EscapeString(copyTpl.FallbackNote),
+			html.EscapeString(resetURL),
+			html.EscapeString(copyTpl.IgnoreNote),
+			html.EscapeString(copyTpl.FooterRights),
+		)
+
+		_ = SendRawMail(cfg, email, copyTpl.Subject, htmlBody, textBody)
+	})
+}
+
 
 

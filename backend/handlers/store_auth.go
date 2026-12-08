@@ -41,8 +41,11 @@ func ensureIdentityUserVerificationSchema(ctx context.Context) {
 		ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS email_verification_token VARCHAR(128);
 		ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS email_verification_expires_at TIMESTAMP WITH TIME ZONE;
 		ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP WITH TIME ZONE;
+		ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS password_reset_token_hash VARCHAR(128);
+		ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS password_reset_expires_at TIMESTAMP WITH TIME ZONE;
 		CREATE INDEX IF NOT EXISTS idx_identity_users_email_verified ON identity.users(email_verified);
 		CREATE INDEX IF NOT EXISTS idx_identity_users_verification_token ON identity.users(email_verification_token) WHERE email_verification_token IS NOT NULL;
+		CREATE INDEX IF NOT EXISTS idx_identity_users_password_reset_token_hash ON identity.users(password_reset_token_hash) WHERE password_reset_token_hash IS NOT NULL;
 	`
 	if _, err := db.Pool.Exec(ctx, query); err != nil {
 		log.Printf("[SCHEMA WARNING] Failed to ensure identity.users verification columns: %v", err)
@@ -771,6 +774,7 @@ func verifyGoogleReCaptcha(secret, token, action string) (bool, error) {
 		Success    bool     `json:"success"`
 		Score      float64  `json:"score"`
 		Action     string   `json:"action"`
+		Hostname   string   `json:"hostname"`
 		ErrorCodes []string `json:"error-codes"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
@@ -779,7 +783,7 @@ func verifyGoogleReCaptcha(secret, token, action string) (bool, error) {
 	}
 
 	if !result.Success {
-		log.Printf("[RECAPTCHA REJECT] Google verification failed with codes %v for action %s", result.ErrorCodes, action)
+		log.Printf("[RECAPTCHA REJECT] Google verification failed with codes %v for action %s (hostname=%q)", result.ErrorCodes, action, result.Hostname)
 		return false, nil
 	}
 

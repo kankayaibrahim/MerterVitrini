@@ -443,6 +443,8 @@ func (l *ipRateLimiter) allow(ip string, limit int) bool {
 var rateLimitedPathSuffixes = []string{
 	"/auth/login",
 	"/auth/register",
+	"/auth/forgot-password",
+	"/auth/reset-password",
 	"/store/inquiries",
 	"/store/rfqs",
 	"/store/supplier-applications",

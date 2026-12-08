@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { X, Lock, Mail, User, Phone, Check, AlertCircle, Building2, Info } from "lucide-react";
+import { X, Lock, Mail, User, Phone, Check, AlertCircle, Building2 } from "lucide-react";
 import { getCategoryPrefix, normalizeLangCode, t } from "@/app/i18n";
+import ForgotPasswordForm from "@/components/store/ForgotPasswordForm";
 import { ensureRecaptchaLoaded, executeRecaptchaAction, resolveRecaptchaSiteKey } from "@/utils/recaptcha";
 import { getOrSetVisitorId } from "@/components/analytics/AnalyticsTracker";
 import {
@@ -46,7 +47,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, lang, initialMode = "login" }: Readonly<AuthModalProps>) {
-  const [mode, setMode] = useState<"login" | "register" | "complete_phone">(initialMode);
+  const [mode, setMode] = useState<"login" | "register" | "complete_phone" | "forgot_password">(initialMode);
   const [email, setEmail] = useState(() => readRememberedEmail());
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -59,7 +60,6 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
   const [websiteHp, setWebsiteHp] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [rememberMe, setRememberMe] = useState<boolean>(() => Boolean(readRememberedEmail()));
-  const [showForgotHelp, setShowForgotHelp] = useState<boolean>(false);
 
   const dialCode = getDialCodeByIso(countryIso);
 
@@ -89,7 +89,6 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
       setMode(initialMode);
       setError(null);
       setSuccess(null);
-      setShowForgotHelp(false);
       setEmail(remembered);
       setRememberMe(Boolean(remembered));
       setPassword("");
@@ -377,10 +376,9 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
                 setMode("login");
                 setError(null);
                 setSuccess(null);
-                setShowForgotHelp(false);
               }}
               className={`text-sm font-extrabold tracking-wider uppercase transition-colors border-none bg-transparent cursor-pointer relative pb-1 ${
-                mode === "login"
+                mode === "login" || mode === "forgot_password"
                   ? "text-salmon-pink after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-salmon-pink"
                   : "text-sonic-silver hover:text-eerie-black"
               }`}
@@ -393,7 +391,6 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
                 setMode("register");
                 setError(null);
                 setSuccess(null);
-                setShowForgotHelp(false);
               }}
               className={`text-sm font-extrabold tracking-wider uppercase transition-colors border-none bg-transparent cursor-pointer relative pb-1 ${
                 mode === "register"
@@ -428,6 +425,19 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
               <Check className="w-4 h-4 shrink-0" />
               <span>{success}</span>
             </div>
+          )}
+
+          {mode === "forgot_password" && (
+            <ForgotPasswordForm
+              lang={lang}
+              initialEmail={email}
+              onBackToLogin={() => {
+                setMode("login");
+                setError(null);
+                setSuccess(null);
+              }}
+              onClose={onClose}
+            />
           )}
 
           {mode === "complete_phone" && (
@@ -551,39 +561,16 @@ export default function AuthModal({ isOpen, onClose, lang, initialMode = "login"
                 </label>
                 <button
                   type="button"
-                  onClick={() => setShowForgotHelp((prev) => !prev)}
+                  onClick={() => {
+                    setError(null);
+                    setSuccess(null);
+                    setMode("forgot_password");
+                  }}
                   className="hover:text-salmon-pink transition-colors bg-transparent border-none p-0 cursor-pointer text-xs font-bold text-sonic-silver"
                 >
                   {t("forgot_password", lang)}
                 </button>
               </div>
-
-              {showForgotHelp && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 flex flex-col gap-2">
-                  <div className="flex items-start gap-2">
-                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <p className="font-semibold leading-relaxed">
-                      {t("forgot_password_guide", lang)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between pl-6 pt-1">
-                    <Link
-                      href={`/${getCategoryPrefix(lang)}/contact`}
-                      onClick={onClose}
-                      className="text-xs font-extrabold text-salmon-pink hover:text-eerie-black underline transition-colors"
-                    >
-                      {t("forgot_password_contact_support", lang)}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotHelp(false)}
-                      className="text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-transparent border-none p-0 cursor-pointer"
-                    >
-                      {t("close", lang)}
-                    </button>
-                  </div>
-                </div>
-              )}
 
               <button
                 type="submit"

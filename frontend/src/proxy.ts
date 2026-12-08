@@ -35,6 +35,7 @@ const CENTRAL_PLATFORM_PREFIXES = [
   "/supplier",
   "/tedarikci",
   "/google-callback",
+  "/reset-password",
   "/profile",
   "/alim-talepleri",
   "/hizmet-saglayicilar",
